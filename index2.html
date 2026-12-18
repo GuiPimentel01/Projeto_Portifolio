@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guilherme R. Pimentel | Líder Técnico de TI & Cloud</title>
+    <style>
+        :root {
+            --bg-principal: #f4f6f9;
+            --bg-cards: rgba(255, 255, 255, 0.9);
+            --bg-header: rgba(30, 41, 59, 0.95);
+            --bg-tags: #e2e8f0;
+            --texto-principal: #333333;
+            --texto-secundario: #64748b;
+            --texto-paragrafos: #475569;
+            --cor-destaque: #38bdf8;
+            --cor-destaque-hover: #0ea5e9;
+            --borda-card: #1e293b;
+            --shadow-glow: rgba(56, 189, 248, 0.25);
+            --canvas-particle: rgba(30, 41, 59, 0.4);
+            --canvas-line: rgba(56, 189, 248, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-principal: #0f172a;
+            --bg-cards: rgba(30, 41, 59, 0.85);
+            --bg-header: rgba(2, 6, 23, 0.95);
+            --bg-tags: #334155;
+            --texto-principal: #f8fafc;
+            --texto-secundario: #94a3b8;
+            --texto-paragrafos: #cbd5e1;
+            --cor-destaque: #38bdf8;
+            --cor-destaque-hover: #7dd3fc;
+            --borda-card: #38bdf8;
+            --shadow-glow: rgba(56, 189, 248, 0.35);
+            --canvas-particle: rgba(56, 189, 248, 0.5);
+            --canvas-line: rgba(56, 189, 248, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* CANVAS DE FUNDO */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+            width: 0%;
+            z-index: 99999;
+            transition: width 0.1s ease-out;
+        }
+
+        .welcome-screen {
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #020617, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+            padding: 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .welcome-screen h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .welcome-screen h1 span {
+            color: #38bdf8;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+
+        .typing-container {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            max-width: 650px;
+            min-height: 3rem;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            background-color: #38bdf8;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .welcome-btn {
+            background-color: #38bdf8;
+            color: #0f172a;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        .welcome-btn:hover {
+            background-color: #0ea5e9;
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(56, 189, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+
+        .portfolio-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .portfolio-content.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        header {
+            background-color: var(--bg-header);
+            backdrop-filter: blur(10px);
+            color: #ffffff;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--cor-destaque);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li { margin-left: 1.5rem; }
+
+        nav ul li a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--cor-destaque);
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::after { width: 100%; }
+
+        .theme-toggle-btn {
+            background: none;
+            border: 2px solid var(--cor-destaque);
+            color: #ffffff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .theme-toggle-btn:hover {
+            background-color: var(--cor-destaque);
+            color: #0f172a;
+        }
+
+        section {
+            padding: 8rem 2rem 3rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--texto-principal);
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid var(--cor-destaque);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #home {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 3rem;
+        }
+
+        .profile-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            order: 1;
+        }
+
+        .profile-img-container {
+            flex-shrink: 0;
+            order: 2;
+        }
+
+        .profile-img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--cor-destaque);
+            box-shadow: 0 8px 20px var(--shadow-glow);
+        }
+
+        #home h1 { font-size: 2.8rem; color: var(--texto-principal); }
+        #home h2 { font-size: 1.5rem; color: var(--texto-secundario); font-weight: 400; }
+        .about-text { font-size: 1.1rem; color: var(--texto-paragrafos); margin-top: 1rem; text-align: justify; }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .skill-tag {
+            background-color: var(--bg-tags);
+            color: var(--texto-principal);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .project-card {
+            background-color: var(--bg-cards);
+            backdrop-filter: blur(5px);
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            border-top: 4px solid var(--borda-card);
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            border-top-color: var(--cor-destaque-hover);
+            box-shadow: 0 12px 25px var(--shadow-glow);
+        }
+
+        .project-card h3 { color: var(--texto-principal); margin-bottom: 0.5rem; }
+        .project-card p { color: var(--texto-secundario); font-size: 0.95rem; margin-bottom: 1rem; }
+        .project-link { color: var(--cor-destaque); text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .cert-card {
+            background-color: var(--bg-cards);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--bg-tags);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cert-badge { width: 100px; height: 100px; object-fit: contain; margin-bottom: 1rem; }
+        .cert-card h3 { font-size: 1.1rem; color: var(--texto-principal); margin-bottom: 0.3rem; }
+        .cert-card p { font-size: 0.9rem; color: var(--texto-secundario); margin-bottom: 1rem; }
+        .cert-link {
+            font-size: 0.85rem;
+            color: var(--cor-destaque);
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--cor-destaque);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+        }
+
+        .cert-card.learning { border: 1px dashed var(--texto-secundario); opacity: 0.85; }
+        .cert-badge.grayed { filter: grayscale(100%); }
+        .learning-tag { background-color: #eab308; color: #0f172a; font-size: 0.75rem; font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 10px; margin-bottom: 0.8rem; }
+
+        .contact-container { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+        .contact-text, .contact-item { font-size: 1.1rem; color: var(--texto-paragrafos); }
+        .contact-item a { color: var(--cor-destaque); text-decoration: none; font-weight: 500; }
+
+        footer {
+            background-color: var(--bg-header);
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-screen h1 { font-size: 2.3rem; }
+            .typing-container { font-size: 1.1rem; }
+            .nav-container { flex-direction: column; gap: 1rem; }
+            .nav-right { flex-direction: column; gap: 0.7rem; }
+            nav ul li { margin: 0 0.7rem; }
+            #home { flex-direction: column; align-items: center; text-align: center; padding-top: 12rem; }
+            .profile-content { align-items: center; order: 2; }
+            .profile-img-container { order: 1; }
+            .profile-img { width: 200px; height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS PARA FUNDO ANIMADO -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="welcome-screen" id="welcomeScreen">
+        <h1>Olá, eu sou <span>Guilherme R. Pimentel</span></h1>
+        <div class="typing-container">
+            <span id="typedText"></span><span class="cursor">&nbsp;</span>
+        </div>
+        <div class="welcome-btn" onclick="liberarPortfolio()">Acessar Portfólio &rarr;</div>
+    </div>
+
+    <div class="portfolio-content" id="portfolioContent">
+        <header>
+            <div class="nav-container">
+                <div class="logo">DevOps & Cloud Tech</div>
+                <div class="nav-right">
+                    <nav>
+                        <ul>
+                            <li><a href="#home">Sobre Mim</a></li>
+                            <li><a href="#projects">Projetos</a></li>
+                            <li><a href="#certs">Certificações</a></li>
+                            <li><a href="#contact">Contato</a></li>
+                        </ul>
+                    </nav>
+                    <button class="theme-toggle-btn" id="themeToggle" onclick="alternarTema()">🌙 Escuro</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="home" class="reveal">
+            <div class="profile-img-container">
+                <img src="LINK_DA_SUA_FOTO.jpg" alt="Foto de Guilherme Reginaldo Pimentel" class="profile-img">
+            </div>
+
+            <div class="profile-content">
+                <h1>Guilherme Reginaldo Pimentel</h1>
+                <h2>Líder Técnico de Suporte | Especialista em Suporte, Infraestrutura & Cloud</h2>
+                
+                <p class="about-text">
+                    Sou um profissional de Tecnologia da Informação com experiência em suporte técnico, análise de incidentes, administração de ambientes corporativos e atendimento a usuários. Ao longo da minha trajetória, desenvolvi habilidades voltadas para resolução de problemas, melhoria de processos, gestão de acessos e suporte a ambientes críticos.
+                </p>
+                <p class="about-text">
+                    Atualmente, estou ampliando meus conhecimentos em Análise de Dados, Computação em Nuvem (Cloud Computing), Segurança da Informação e Automação de Processos. Tenho estudado ferramentas como Excel, SQL e fundamentos de estatística para análise de dados, além de explorar serviços da AWS (Amazon Web Services).
+                </p>
+
+                <div class="skills-container">
+                    <span class="skill-tag">AWS Cloud</span>
+                    <span class="skill-tag">Microsoft Azure</span>
+                    <span class="skill-tag">ITIL4 Foundation</span>
+                    <span class="skill-tag">COBIT 5</span>
+                    <span class="skill-tag">PMBOK</span>
+                    <span class="skill-tag">Gestão de Equipes</span>
+                    <span class="skill-tag">Power BI</span>
+                    <span class="skill-tag">Resolução de Incidentes (RCA)</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="reveal">
+            <h2 class="section-title">Projetos em Destaque</h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <h3>Hospedagem de Site Estático na AWS</h3>
+                    <p>Implementação e arquitetura de um site estático altamente disponível e resiliente utilizando Amazon S3, CloudFront e AWS Certificate Manager.</p>
+                    <a href="#" class="project-link">Ver Repositório &rarr;</a>
+                </div>
+                <div class="project-card">
+                    <h3>Dashboard de Performance Operacional (KPIs)</h3>
+                    <p>Solução em Power BI conectada a logs de chamados técnicos para otimizar o tempo de resposta e reduzir violações de SLA em 20%.</p>
+                    <a href="#" class="project-link">Ver no GitHub &rarr;</a>
+                </div>
+                <div class="project-card">
+                    <h3>Migração de Ambiente Híbrido para Azure/AWS</h3>
+                    <p>Planejamento estratégico baseado em Change Management (ITIL) para migração de servidores locais Windows e Active Directory para instâncias em nuvem.</p>
+                    <a href="#" class="project-link">Ver Detalhes &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="certs" class="reveal">
+            <h2 class="section-title">Certificações Oficiais</h2>
+            <div class="certs-grid">
+                <div class="cert-card">
+                    <img src="https://images.credly.com/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/image.png" alt="AWS Certified Cloud Practitioner" class="cert-badge">
+                    <div>
+                        <h3>AWS Certified Cloud Practitioner</h3>
+                        <p>Amazon Web Services (AWS)</p>
+                    </div>
+                    <a href="https://www.credly.com/earner/earned/badge/ccb2422a-7131-4728-9d02-f59137beb065" target="_blank" class="cert-link">Validar Credencial</a>
+                </div>
+
+                <div class="cert-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSorqaYWavDAZo6PL7R7jVdx4l4BFfhuDQnUunx-R-VtA&s" alt="Microsoft Certified: Azure Fundamentals" class="cert-badge">
+                    <div>
+                        <h3>Azure Fundamentals (AZ-900)</h3>
+                        <p>Microsoft</p>
+                    </div>
+                    <a href="https://www.credly.com" target="_blank" class="cert-link">Validar Credencial</a>
+                </div>
+
+                <div class="cert-card">
+                    <img src="https://media.pmgacademy.com/wp-content/uploads/2024/03/23175554/Logo-ITIL-4-Foundation.png" alt="ITIL 4 Foundation" class="cert-badge">
+                    <div>
+                        <h3>ITIL® 4 Foundation</h3>
+                        <p>PeopleCert / AXELOS</p>
+                    </div>
+                    <a href="https://www.peoplecert.org/public-profile?ed=XCHu3ZqUTNIPwzBQbP8kURU5pxdIiVIu" target="_blank" class="cert-link">Validar Credencial</a>
+                </div>
+
+                <div class="cert-card learning">
+                    <span class="learning-tag">Em Progresso</span>
+                    <img src="https://assets.novelvista.com/resources/images/course/other/aws-solution-architect-associates-logo.webp" alt="AWS SysOps" class="cert-badge grayed">
+                    <div>
+                        <h3>AWS Certified Solutions Architect</h3>
+                        <p>Foco atual de estudos</p>
+                    </div>
+                    <span class="cert-link" style="border-color: var(--texto-secundario); color: var(--texto-secundario); cursor: default;">Meta de Exame</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="reveal">
+            <h2 class="section-title">Contato</h2>
+            <div class="contact-container">
+                <p class="contact-text">Estou sempre aberto a novas oportunidades, conexões e projetos colaborativos.</p>
+                <div class="contact-item">Email: <a href="mailto:seu.email@exemplo.com">seu.email@exemplo.com</a></div>
+                <div class="contact-item">LinkedIn: <a href="https://linkedin.com/in/seu-usuario" target="_blank">linkedin.com/in/seu-usuario</a></div>
+                <div class="contact-item">GitHub: <a href="https://github.com/seu-usuario" target="_blank">github.com/seu-usuario</a></div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Guilherme Reginaldo Pimentel. Todos os direitos reservados.</p>
+            <p>Hospedado via Amazon S3 & CloudFront</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- 1. SCRIPT DE ANIMAÇÃO DE PARTÍCULAS NO CANVAS DE FUNDO ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.8;
+                this.speedY = (Math.random() - 0.5) * 0.8;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+
+            draw() {
+                const particleColor = getComputedStyle(document.documentElement).getPropertyValue('--canvas-particle').trim();
+                ctx.fillStyle = particleColor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            const numberOfParticles = Math.floor((canvas.width * canvas.height) / 15000);
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function connectParticles() {
+            const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--canvas-line').trim();
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x;
+                    let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.strokeStyle = lineColor;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        // --- 2. SCRIPT DE INTERAÇÕES E PORTFÓLIO ---
+        const textToType = "Líder Técnico de Suporte & Especialista em Cloud Infrastructure";
+        const typedTextElement = document.getElementById("typedText");
+        let index = 0;
+
+        function typeEffect() {
+            if (index < textToType.length) {
+                typedTextElement.innerHTML += textToType.charAt(index);
+                index++;
+                setTimeout(typeEffect, 40);
+            }
+        }
+        window.onload = typeEffect;
+
+        function liberarPortfolio() {
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const portfolioContent = document.getElementById('portfolioContent');
+            
+            welcomeScreen.style.display = 'none';
+            portfolioContent.classList.add('show');
+            portfolioContent.style.display = 'block';
+            portfolioContent.style.opacity = '1';
+            
+            window.scrollTo(0, 0);
+            revealOnScroll();
+        }
+
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+        window.addEventListener('scroll', revealOnScroll);
+
+        window.onscroll = function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        };
+
+        const botaoTema = document.getElementById('themeToggle');
+        const temaSalvo = localStorage.getItem('theme');
+        
+        if (temaSalvo === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if(botaoTema) botaoTema.innerHTML = '☀️ Claro';
+        }
+
+        function alternarTema() {
+            const temaAtual = document.documentElement.getAttribute('data-theme');
+            if (temaAtual === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                botaoTema.innerHTML = '🌙 Escuro';
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                botaoTema.innerHTML = '☀️ Claro';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+</body>
+</html>
